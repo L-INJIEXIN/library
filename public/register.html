@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书馆管理系统 - 注册</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-light: #eef2ff;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+            --bg-light: #f9fafb;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 背景装饰元素 - 丰富左侧点缀 */
+        .decoration {
+            position: absolute;
+            z-index: 0;
+        }
+
+        .decoration-1 {
+            top: 15%;
+            left: 10%;
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0.1) 70%, transparent 100%);
+            border-radius: 50%;
+            filter: blur(15px);
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .decoration-2 {
+            bottom: 25%;
+            left: 8%;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.05) 70%, transparent 100%);
+            border-radius: 40% 60% 60% 40% / 60% 40% 60% 40%;
+            filter: blur(12px);
+            animation: float 6s ease-in-out infinite reverse;
+        }
+
+        .decoration-3 {
+            top: 40%;
+            left: 15%;
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.05) 70%, transparent 100%);
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            filter: blur(10px);
+            animation: float 7s ease-in-out infinite 2s;
+        }
+
+        .decoration-4 {
+            top: 65%;
+            left: 12%;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.1) 70%, transparent 100%);
+            border-radius: 50%;
+            filter: blur(18px);
+            animation: float 9s ease-in-out infinite 1s;
+        }
+
+        .decoration-5 {
+            top: 30%;
+            left: 5%;
+            width: 70px;
+            height: 70px;
+            background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.03) 70%, transparent 100%);
+            border-radius: 60% 40% 40% 60% / 40% 60% 40% 60%;
+            filter: blur(8px);
+            animation: float 5s ease-in-out infinite 3s;
+        }
+
+        .decoration-6 {
+            bottom: 15%;
+            left: 18%;
+            width: 90px;
+            height: 90px;
+            background: radial-gradient(circle, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.08) 70%, transparent 100%);
+            border-radius: 45% 55% 55% 45% / 55% 45% 55% 45%;
+            filter: blur(14px);
+            animation: float 10s ease-in-out infinite 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(0px) rotate(0deg) scale(1);
+            }
+            33% { 
+                transform: translateY(-15px) rotate(120deg) scale(1.1);
+            }
+            66% { 
+                transform: translateY(10px) rotate(240deg) scale(0.9);
+            }
+        }
+
+        /* 主注册框容器 - 调整位置和尺寸 */
+        .register-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 360px; /* 改为360px */
+            margin-right: 0;
+        }
+
+        .register-container {
+            background: white;
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            border-radius: 16px;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(8px);
+            overflow: hidden;
+            position: relative;
+            animation: slideIn 0.6s ease-out;
+            min-height: auto;
+            height: auto;
+            width: 100%; /* 确保容器宽度为100% */
+        }
+
+        .register-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), #7c3aed, var(--primary-color));
+            background-size: 200% 100%;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .register-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #7c3aed 100%);
+            color: white;
+            padding: 24px; /* 高度缩小0.2倍：32px * 0.8 = 25.6px ≈ 24px */
+            text-align: center;
+            position: relative;
+        }
+
+        .register-header::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 2px;
+        }
+
+        .register-header h1 {
+            font-size: 22px; /* 高度缩小0.2倍 */
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .register-header p {
+            opacity: 0.9;
+            font-size: 12px; /* 高度缩小0.2倍 */
+        }
+
+        .register-form {
+            padding: 24px; /* 高度缩小0.2倍：32px * 0.8 = 25.6px ≈ 24px */
+        }
+
+        .form-group {
+            margin-bottom: 16px; /* 高度缩小0.2倍：20px * 0.8 = 16px */
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px; /* 高度缩小0.2倍：6px * 0.8 = 4.8px ≈ 4px */
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 12px; /* 高度缩小0.2倍 */
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px; /* 高度缩小0.2倍 */
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 12px; /* 高度缩小0.2倍 */
+            transition: all 0.3s ease;
+            background: var(--bg-light);
+            font-family: inherit;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .form-control.error {
+            border-color: var(--error-color);
+            background: #fef2f2;
+        }
+
+        .error-message {
+            color: var(--error-color);
+            font-size: 10px; /* 高度缩小0.2倍 */
+            margin-top: 4px; /* 高度缩小0.2倍：5px * 0.8 = 4px */
+            display: block;
+            font-weight: 500;
+        }
+
+        .success-message {
+            color: var(--success-color);
+            font-size: 10px; /* 高度缩小0.2倍 */
+            margin-top: 4px; /* 高度缩小0.2倍：5px * 0.8 = 4px */
+            display: block;
+            font-weight: 500;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 30px; /* 高度缩小0.2倍：36px * 0.8 = 28.8px ≈ 30px */
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 10px; /* 高度缩小0.2倍 */
+            padding: 3px 6px; /* 高度缩小0.2倍 */
+            border-radius: 3px;
+            transition: all 0.2s ease;
+        }
+
+        .password-toggle:hover {
+            background: rgba(0, 0, 0, 0.05);
+            color: var(--text-primary);
+        }
+
+        .register-btn {
+            width: 100%;
+            padding: 10px; /* 高度缩小0.2倍 */
+            background: linear-gradient(135deg, var(--primary-color) 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px; /* 高度缩小0.2倍 */
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .register-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(79, 70, 229, 0.3);
+        }
+
+        .register-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .register-btn.loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 14px; /* 高度缩小0.2倍 */
+            height: 14px; /* 高度缩小0.2倍 */
+            margin: -7px 0 0 -7px; /* 高度缩小0.2倍 */
+            border: 2px solid transparent;
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .register-footer {
+            text-align: center;
+            padding: 16px 24px; /* 高度缩小0.2倍 */
+            border-top: 1px solid var(--border-color);
+            font-size: 11px; /* 高度缩小0.2倍 */
+            color: var(--text-secondary);
+            background: var(--bg-light);
+        }
+
+        .register-footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+
+        .register-footer a:hover {
+            color: var(--primary-hover);
+            text-decoration: underline;
+        }
+
+        .login-highlight {
+            color: var(--primary-color);
+            font-weight: 600;
+            text-decoration: underline;
+            margin-left: 2px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            body {
+                padding: 16px;
+            }
+            
+            .register-wrapper {
+                max-width: 440px;
+                width: 440px;
+            }
+            
+            .register-container {
+                border-radius: 12px;
+            }
+            
+            .register-header {
+                padding: 24px;
+            }
+            
+            .register-header h1 {
+                font-size: 22px;
+            }
+            
+            .register-form {
+                padding: 24px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 12px;
+            }
+            
+            .register-header {
+                padding: 20px;
+            }
+            
+            .register-header h1 {
+                font-size: 20px;
+            }
+            
+            .register-form {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- 背景装饰元素 - 丰富左侧点缀 -->
+        <div class="decoration decoration-1"></div>
+        <div class="decoration decoration-2"></div>
+        <div class="decoration decoration-3"></div>
+        <div class="decoration decoration-4"></div>
+        <div class="decoration decoration-5"></div>
+        <div class="decoration decoration-6"></div>
+        
+        <!-- 主注册框 -->
+        <div class="register-wrapper">
+            <div class="register-container">
+                <div class="register-header">
+                    <h1>用户注册</h1>
+                    <p>创建您的图书馆账户</p>
+                </div>
+                
+                <form class="register-form" @submit.prevent="handleRegister">
+                    <div class="form-group">
+                        <label for="username">用户名</label>
+                        <input 
+                            type="text" 
+                            id="username" 
+                            class="form-control" 
+                            :class="{ error: errors.username }"
+                            v-model="form.username" 
+                            placeholder="请输入用户名（至少3个字符）"
+                            @blur="validateField('username')"
+                            autocomplete="username"
+                        >
+                        <span class="error-message" v-if="errors.username">{{ errors.username }}</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">邮箱地址</label>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            class="form-control" 
+                            :class="{ error: errors.email }"
+                            v-model="form.email" 
+                            placeholder="请输入邮箱地址"
+                            @blur="validateField('email')"
+                            autocomplete="email"
+                        >
+                        <span class="error-message" v-if="errors.email">{{ errors.email }}</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">密码</label>
+                        <input 
+                            :type="showPassword ? 'text' : 'password'" 
+                            id="password" 
+                            class="form-control" 
+                            :class="{ error: errors.password }"
+                            v-model="form.password" 
+                            placeholder="请输入密码（至少6个字符）"
+                            @blur="validateField('password')"
+                            autocomplete="new-password"
+                        >
+                        <button type="button" class="password-toggle" @click="showPassword = !showPassword">
+                            {{ showPassword ? '隐藏' : '显示' }}
+                        </button>
+                        <span class="error-message" v-if="errors.password">{{ errors.password }}</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">确认密码</label>
+                        <input 
+                            :type="showPassword ? 'text' : 'password'" 
+                            id="confirmPassword" 
+                            class="form-control" 
+                            :class="{ error: errors.confirmPassword }"
+                            v-model="form.confirmPassword" 
+                            placeholder="请再次输入密码"
+                            @blur="validateField('confirmPassword')"
+                            autocomplete="new-password"
+                        >
+                        <span class="error-message" v-if="errors.confirmPassword">{{ errors.confirmPassword }}</span>
+                        <span class="success-message" v-if="!errors.confirmPassword && form.confirmPassword && form.password === form.confirmPassword">
+                            ✓ 密码匹配
+                        </span>
+                    </div>
+
+                    <button 
+                        type="submit" 
+                        class="register-btn" 
+                        :class="{ loading: loading }"
+                        :disabled="loading"
+                    >
+                        <span v-if="!loading">注册账户</span>
+                    </button>
+                </form>
+
+                <div class="register-footer">
+                    <p>已有账户？ <a href="/login">请点击这里<span class="login-highlight">登录</span></a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref, reactive } = Vue;
+
+        createApp({
+            setup() {
+                const form = reactive({
+                    username: '',
+                    email: '',
+                    password: '',
+                    confirmPassword: ''
+                });
+
+                const errors = reactive({
+                    username: '',
+                    email: '',
+                    password: '',
+                    confirmPassword: ''
+                });
+
+                const loading = ref(false);
+                const showPassword = ref(false);
+                const successMessage = ref('');
+
+                const validateField = (field) => {
+                    errors[field] = '';
+                    
+                    if (field === 'username') {
+                        if (!form.username.trim()) {
+                            errors.username = '用户名不能为空';
+                        } else if (form.username.length < 3) {
+                            errors.username = '用户名至少3个字符';
+                        }
+                    } else if (field === 'email') {
+                        if (!form.email.trim()) {
+                            errors.email = '邮箱地址不能为空';
+                        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+                            errors.email = '请输入有效的邮箱地址';
+                        }
+                    } else if (field === 'password') {
+                        if (!form.password) {
+                            errors.password = '密码不能为空';
+                        } else if (form.password.length < 6) {
+                            errors.password = '密码至少6个字符';
+                        }
+                    } else if (field === 'confirmPassword') {
+                        if (!form.confirmPassword) {
+                            errors.confirmPassword = '请确认密码';
+                        } else if (form.password !== form.confirmPassword) {
+                            errors.confirmPassword = '两次输入的密码不一致';
+                        }
+                    }
+                };
+
+                const validateForm = () => {
+                    validateField('username');
+                    validateField('email');
+                    validateField('password');
+                    validateField('confirmPassword');
+                    
+                    return !errors.username && !errors.email && !errors.password && !errors.confirmPassword;
+                };
+
+                const handleRegister = async () => {
+                    if (!validateForm()) return;
+
+                    loading.value = true;
+
+                    try {
+                        const response = await axios.post('/api/register', {
+                            username: form.username,
+                            email: form.email,
+                            password: form.password
+                        });
+
+                        if (response.data.success) {
+                            successMessage.value = '注册成功！正在跳转到登录页面...';
+                            
+                            // 显示成功消息2秒后跳转到登录页面
+                            setTimeout(() => {
+                                window.location.href = '/login';
+                            }, 2000);
+                        } else {
+                            alert(response.data.message || '注册失败');
+                        }
+                    } catch (error) {
+                        if (error.response && error.response.data) {
+                            alert(error.response.data.message || '注册失败');
+                        } else {
+                            alert('网络错误，请检查连接后重试');
+                        }
+                    } finally {
+                        loading.value = false;
+                    }
+                };
+
+                return {
+                    form,
+                    errors,
+                    loading,
+                    showPassword,
+                    successMessage,
+                    validateField,
+                    handleRegister
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

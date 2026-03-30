@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图书馆管理系统 - 控制台</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-light: #eef2ff;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+            --bg-light: #f9fafb;
+            --sidebar-width: 260px;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* 顶部导航栏 */
+        .navbar {
+            background: white;
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 24px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .navbar-brand-icon {
+            font-size: 24px;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, #7c3aed 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .logout-btn {
+            background: var(--error-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        /* 主内容区域 */
+        .dashboard-container {
+            display: flex;
+            min-height: calc(100vh - 64px);
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: white;
+            border-right: 1px solid var(--border-color);
+            padding: 24px 0;
+            position: sticky;
+            top: 64px;
+            height: calc(100vh - 64px);
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            margin-bottom: 32px;
+        }
+
+        .sidebar-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 0 24px 12px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 24px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.2s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-light);
+            color: var(--primary-color);
+        }
+
+        .nav-item.active {
+            background: var(--primary-light);
+            color: var(--primary-color);
+            border-left-color: var(--primary-color);
+        }
+
+        .nav-icon {
+            font-size: 18px;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* 主内容 */
+        .main-content {
+            flex: 1;
+            padding: 32px;
+            background: var(--bg-light);
+        }
+
+        .welcome-section {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .welcome-title {
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .welcome-subtitle {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+
+        .stat-icon.primary {
+            background: var(--primary-light);
+            color: var(--primary-color);
+        }
+
+        .stat-icon.success {
+            background: #d1fae5;
+            color: var(--success-color);
+        }
+
+        .stat-icon.warning {
+            background: #fef3c7;
+            color: var(--warning-color);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .action-btn {
+            background: white;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .action-btn:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.1);
+        }
+
+        .action-icon {
+            font-size: 24px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .action-text {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* 加载状态 */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 200px;
+            font-size: 16px;
+            color: var(--text-secondary);
+        }
+
+        .loading::after {
+            content: '';
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-top: 2px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 12px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .dashboard-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: static;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+            
+            .navbar {
+                padding: 0 16px;
+            }
+            
+            .welcome-section {
+                padding: 24px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 16px;
+            }
+            
+            .welcome-section {
+                padding: 20px;
+            }
+            
+            .stat-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- 顶部导航栏 -->
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <span class="navbar-brand-icon">📚</span>
+                <span>图书馆管理系统</span>
+            </div>
+            
+            <div class="user-menu" v-if="user">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        {{ user.username.charAt(0).toUpperCase() }}
+                    </div>
+                    <span>{{ user.username }}</span>
+                </div>
+                <button class="logout-btn" @click="handleLogout" :disabled="loading">
+                    {{ loading ? '退出中...' : '退出登录' }}
+                </button>
+            </div>
+        </nav>
+
+        <!-- 主内容区域 -->
+        <div class="dashboard-container">
+            <!-- 侧边栏 -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <div class="sidebar-title">主要功能</div>
+                    <a href="#" class="nav-item active">
+                        <span class="nav-icon">🏠</span>
+                        <span>控制台</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">📖</span>
+                        <span>图书管理</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">👥</span>
+                        <span>读者管理</span>
+                    </a>
+                </div>
+                
+                <div class="sidebar-section">
+                    <div class="sidebar-title">借阅管理</div>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">📚</span>
+                        <span>借书管理</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">↩️</span>
+                        <span>还书管理</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">⏰</span>
+                        <span>逾期管理</span>
+                    </a>
+                </div>
+                
+                <div class="sidebar-section">
+                    <div class="sidebar-title">系统设置</div>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">👤</span>
+                        <span>个人信息</span>
+                    </a>
+                    <a href="#" class="nav-item">
+                        <span class="nav-icon">⚙️</span>
+                        <span>系统设置</span>
+                    </a>
+                </div>
+            </aside>
+
+            <!-- 主内容 -->
+            <main class="main-content">
+                <div v-if="loading" class="loading">
+                    加载中...
+                </div>
+                
+                <div v-else-if="user">
+                    <!-- 欢迎区域 -->
+                    <section class="welcome-section">
+                        <h1 class="welcome-title">欢迎回来，{{ user.username }}！</h1>
+                        <p class="welcome-subtitle">今天是 {{ currentDate }}，祝您工作愉快！</p>
+                        
+                        <!-- 统计卡片 -->
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon primary">📚</div>
+                                <div class="stat-value">1,254</div>
+                                <div class="stat-label">馆藏图书总数</div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-icon success">👥</div>
+                                <div class="stat-value">892</div>
+                                <div class="stat-label">注册读者数量</div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-icon warning">📖</div>
+                                <div class="stat-value">156</div>
+                                <div class="stat-label">今日借阅次数</div>
+                            </div>
+                            
+                            <div class="stat-card">
+                                <div class="stat-icon primary">⏰</div>
+                                <div class="stat-value">23</div>
+                                <div class="stat-label">逾期未还图书</div>
+                            </div>
+                        </div>
+                        
+                        <!-- 快速操作 -->
+                        <div class="quick-actions">
+                            <a href="#" class="action-btn">
+                                <span class="action-icon">➕</span>
+                                <span class="action-text">新增图书</span>
+                            </a>
+                            <a href="#" class="action-btn">
+                                <span class="action-icon">👤</span>
+                                <span class="action-text">读者注册</span>
+                            </a>
+                            <a href="#" class="action-btn">
+                                <span class="action-icon">📊</span>
+                                <span class="action-text">数据统计</span>
+                            </a>
+                            <a href="#" class="action-btn">
+                                <span class="action-icon">🔍</span>
+                                <span class="action-text">图书检索</span>
+                            </a>
+                        </div>
+                    </section>
+                    
+                    <!-- 用户信息卡片 -->
+                    <div class="stat-card">
+                        <h3 style="margin-bottom: 16px;">您的账户信息</h3>
+                        <div style="display: grid; gap: 12px;">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: var(--text-secondary);">用户名：</span>
+                                <span style="font-weight: 500;">{{ user.username }}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: var(--text-secondary);">邮箱：</span>
+                                <span style="font-weight: 500;">{{ user.email }}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: var(--text-secondary);">角色：</span>
+                                <span style="font-weight: 500;">{{ user.role === 'admin' ? '管理员' : '普通用户' }}</span>
+                            </div>
+                            <div style="display: flex; justify-content: space-between;">
+                                <span style="color: var(--text-secondary);">登录时间：</span>
+                                <span style="font-weight: 500;">{{ loginTime }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div v-else>
+                    <div style="text-align: center; padding: 60px 20px;">
+                        <h2 style="margin-bottom: 16px; color: var(--error-color);">未登录</h2>
+                        <p style="margin-bottom: 24px; color: var(--text-secondary);">请先登录系统</p>
+                        <a href="/login" style="background: var(--primary-color); color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none;">前往登录</a>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref, reactive, onMounted } = Vue;
+
+        createApp({
+            setup() {
+                const user = ref(null);
+                const loading = ref(true);
+                const currentDate = ref('');
+                const loginTime = ref('');
+
+                // 获取当前日期
+                const getCurrentDate = () => {
+                    const now = new Date();
+                    const year = now.getFullYear();
+                    const month = String(now.getMonth() + 1).padStart(2, '0');
+                    const day = String(now.getDate()).padStart(2, '0');
+                    const weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+                    const weekday = weekdays[now.getDay()];
+                    
+                    currentDate.value = `${year}年${month}月${day}日 ${weekday}`;
+                    loginTime.value = now.toLocaleString('zh-CN');
+                };
+
+                // 检查登录状态
+                const checkAuth = async () => {
+                    try {
+                        const response = await axios.get('/api/check-auth');
+                        if (response.data.isLoggedIn) {
+                            user.value = response.data.user;
+                        } else {
+                            // 未登录，跳转到登录页
+                            window.location.href = '/login';
+                        }
+                    } catch (error) {
+                        console.error('检查登录状态失败:', error);
+                        window.location.href = '/login';
+                    } finally {
+                        loading.value = false;
+                    }
+                };
+
+                // 退出登录
+                const handleLogout = async () => {
+                    loading.value = true;
+                    try {
+                        await axios.post('/api/logout');
+                        window.location.href = '/login';
+                    } catch (error) {
+                        console.error('退出登录失败:', error);
+                        alert('退出失败，请重试');
+                    } finally {
+                        loading.value = false;
+                    }
+                };
+
+                onMounted(() => {
+                    getCurrentDate();
+                    checkAuth();
+                });
+
+                return {
+                    user,
+                    loading,
+                    currentDate,
+                    loginTime,
+                    handleLogout
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
